@@ -23,3 +23,15 @@ def test_missing_values_become_nan():
     df = load_csv(DATA / "people.csv")
     assert df["age"].isna().sum() == 1
     assert df["salary"].isna().sum() == 1
+
+
+def test_missing_file_raises_a_clear_error(tmp_path):
+    with pytest.raises(FileNotFoundError, match="nope.csv"):
+        load_csv(tmp_path / "nope.csv")
+
+
+def test_empty_file_raises_a_value_error(tmp_path):
+    empty = tmp_path / "empty.csv"
+    empty.write_text("")
+    with pytest.raises(ValueError, match="empty"):
+        load_csv(empty)
