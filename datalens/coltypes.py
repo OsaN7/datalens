@@ -36,3 +36,8 @@ def detect_type(series):
     if unique <= MAX_CATEGORIES and unique / len(text) <= MAX_UNIQUE_RATIO:
         return "categorical"
     return "text"
+
+
+def detect_types(df):
+    """Return a {column name: type} dictionary for a DataFrame."""
+    return {str(name): detect_type(df[name]) for name in df.columns}
