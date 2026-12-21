@@ -23,3 +23,15 @@ def test_empty_file_returns_an_error(tmp_path, capsys):
     empty.write_text("")
     assert main(["summary", str(empty)]) == 1
     assert "empty" in capsys.readouterr().err
+
+
+def test_profile_prints_a_quality_report(capsys):
+    assert main(["profile", str(DATA / "people.csv")]) == 0
+    out = capsys.readouterr().out
+    assert "Missing values" in out
+    assert "Duplicate rows: 1" in out
+
+
+def test_profile_reports_errors(capsys):
+    assert main(["profile", "nope.csv"]) == 1
+    assert "error:" in capsys.readouterr().err
