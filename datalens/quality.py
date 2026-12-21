@@ -23,3 +23,24 @@ def missing_report(df):
 def duplicate_rows(df):
     """Return the rows that repeat an earlier row (the first copy is kept)."""
     return df[df.duplicated()]
+
+
+def outlier_bounds(series, k=1.5):
+    """Return (low, high) using the IQR rule, or None with fewer than 4 values."""
+    values = series.dropna()
+    if len(values) < 4:
+        return None
+    q1, q3 = values.quantile(0.25), values.quantile(0.75)
+    iqr = q3 - q1
+    return float(q1 - k * iqr), float(q3 + k * iqr)
+
+
+def find_outliers(series, k=1.5):
+    """Return the values of a numeric column that fall outside the IQR bounds."""
+    if not pdt.is_numeric_dtype(series) or pdt.is_bool_dtype(series):
+        raise ValueError("outlier detection needs a numeric column")
+    bounds = outlier_bounds(series, k)
+    if bounds is None:
+        return series.iloc[0:0]
+    low, high = bounds
+    return series[(series < low) | (series > high)]
