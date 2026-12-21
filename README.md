@@ -18,3 +18,10 @@ Prints the number of rows and columns, duplicate rows, and for every column:
 its detected type, missing values, unique values and key statistics.
 
 Day 3: summary statistics and the summary command.
+
+    python -m datalens profile data.csv
+
+Reports missing values per column, duplicate rows, and numeric outliers
+(values more than 1.5 x IQR outside the middle half of the data).
+
+Day 4: data quality profile (missing values, duplicates, outliers).
