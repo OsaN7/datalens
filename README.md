@@ -25,3 +25,12 @@ Reports missing values per column, duplicate rows, and numeric outliers
 (values more than 1.5 x IQR outside the middle half of the data).
 
 Day 4: data quality profile (missing values, duplicates, outliers).
+
+    python -m datalens correlations data.csv --threshold 0.7
+    python -m datalens report data.csv --output report.txt
+
+`correlations` lists pairs of numeric columns with |r| above the threshold
+(Pearson correlation, from -1 to +1). `report` combines the summary, the data
+quality profile and the correlations in one file.
+
+Day 5: correlations and a combined report.
