@@ -2,8 +2,12 @@
 
 import argparse
 import sys
+from pathlib import Path
 
+from .correlations import format_correlations
 from .loader import load_csv
+from .quality import format_profile
+from .report import build_report
 from .summary import format_summary, summarize
 
 
@@ -15,16 +19,51 @@ def build_parser():
 
     summary = sub.add_parser("summary", help="show a summary of a CSV file")
     summary.add_argument("file", help="path to the CSV file")
+
+    profile = sub.add_parser(
+        "profile", help="check a CSV file for missing values, duplicates and outliers"
+    )
+    profile.add_argument("file", help="path to the CSV file")
+
+    corr = sub.add_parser(
+        "correlations", help="show which numeric columns move together"
+    )
+    corr.add_argument("file", help="path to the CSV file")
+    corr.add_argument(
+        "--threshold", type=float, default=0.5,
+        help="smallest |r| to show, between 0 and 1 (default 0.5)",
+    )
+
+    report = sub.add_parser(
+        "report", help="summary, data quality and correlations in one report"
+    )
+    report.add_argument("file", help="path to the CSV file")
+    report.add_argument("-o", "--output", help="write the report to this file")
     return parser
+
+
+def run(args, df):
+    """Run one command and return the text to print."""
+    if args.command == "summary":
+        return format_summary(summarize(df))
+    if args.command == "profile":
+        return format_profile(df)
+    if args.command == "correlations":
+        return format_correlations(df, args.threshold)
+
+    text = build_report(df, Path(args.file).name)
+    if args.output:
+        Path(args.output).write_text(text)
+        return f"Report written to {args.output}"
+    return text.rstrip("\n")
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         df = load_csv(args.file)
+        print(run(args, df))
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-
-    print(format_summary(summarize(df)))
     return 0
