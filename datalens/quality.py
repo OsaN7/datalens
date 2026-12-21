@@ -44,3 +44,38 @@ def find_outliers(series, k=1.5):
         return series.iloc[0:0]
     low, high = bounds
     return series[(series < low) | (series > high)]
+
+
+def format_profile(df):
+    """Build a readable data quality report for a DataFrame."""
+    lines = ["Missing values"]
+    missing = missing_report(df)
+    if missing:
+        width = max(len(name) for name in missing)
+        for name, info in missing.items():
+            lines.append(
+                f"  {name:<{width}}  {info['missing']} ({info['missing_pct']}%)"
+            )
+    else:
+        lines.append("  none")
+
+    dups = duplicate_rows(df)
+    duplicate_line = f"Duplicate rows: {len(dups)}"
+    if len(dups):
+        duplicate_line += f" (row indexes: {', '.join(str(i) for i in dups.index)})"
+    lines += ["", duplicate_line, "", "Outliers (IQR rule)"]
+
+    numeric = [(str(c), df[c]) for c in df.columns if detect_type(df[c]) == "numeric"]
+    if not numeric:
+        lines.append("  no numeric columns")
+    else:
+        width = max(len(name) for name, _ in numeric)
+        for name, column in numeric:
+            found = find_outliers(column)
+            if found.empty:
+                detail = "none"
+            else:
+                values = ", ".join(str(v) for v in found.tolist())
+                detail = f"{len(found)} value(s): {values}"
+            lines.append(f"  {name:<{width}}  {detail}")
+    return "\n".join(lines)
