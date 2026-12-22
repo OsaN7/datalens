@@ -79,3 +79,20 @@ def format_profile(df):
                 detail = f"{len(found)} value(s): {values}"
             lines.append(f"  {name:<{width}}  {detail}")
     return "\n".join(lines)
+
+
+def quality_data(df):
+    """Return missing values, duplicates and outliers as plain Python data."""
+    dups = duplicate_rows(df)
+    outliers = {}
+    for name in df.columns:
+        if detect_type(df[name]) == "numeric":
+            outliers[str(name)] = find_outliers(df[name]).tolist()
+    return {
+        "missing": missing_report(df),
+        "duplicate_rows": {
+            "count": len(dups),
+            "indexes": [int(i) for i in dups.index],
+        },
+        "outliers": outliers,
+    }
