@@ -5,10 +5,13 @@ import sys
 from pathlib import Path
 
 from .correlations import format_correlations
+from .htmlreport import build_html
 from .loader import load_csv
 from .quality import format_profile
-from .report import build_report
+from .report import build_json, build_report
 from .summary import format_summary, summarize
+
+BUILDERS = {"text": build_report, "json": build_json, "html": build_html}
 
 
 def build_parser():
@@ -38,6 +41,10 @@ def build_parser():
         "report", help="summary, data quality and correlations in one report"
     )
     report.add_argument("file", help="path to the CSV file")
+    report.add_argument(
+        "-f", "--format", choices=sorted(BUILDERS), default="text",
+        help="output format (default text)",
+    )
     report.add_argument("-o", "--output", help="write the report to this file")
     return parser
 
@@ -51,7 +58,7 @@ def run(args, df):
     if args.command == "correlations":
         return format_correlations(df, args.threshold)
 
-    text = build_report(df, Path(args.file).name)
+    text = BUILDERS[args.format](df, Path(args.file).name)
     if args.output:
         Path(args.output).write_text(text)
         return f"Report written to {args.output}"
