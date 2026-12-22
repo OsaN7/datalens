@@ -51,7 +51,7 @@ def summarize(df):
     }
 
 
-def _details(info):
+def column_details(info):
     if info["type"] == "numeric":
         parts = [
             f"min {info['min']}",
@@ -82,6 +82,6 @@ def format_summary(summary):
     for name, info in summary["column_info"].items():
         lines.append(
             f"{name:<{width}}  {info['type']:<11} {info['count']:>5} "
-            f"{info['missing']:>7} {info['unique']:>6}  {_details(info)}".rstrip()
+            f"{info['missing']:>7} {info['unique']:>6}  {column_details(info)}".rstrip()
         )
     return "\n".join(lines)
