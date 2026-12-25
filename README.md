@@ -43,3 +43,12 @@ self-contained HTML page you can open in a browser. All values from the CSV are
 escaped, so a file cannot inject markup into the page.
 
 Day 6: JSON and HTML reports.
+
+    python -m datalens report data.csv --format json
+    python -m datalens report data.csv --format html --output report.html
+
+`report` can print plain text (default), JSON for other programs to read, or a
+self-contained HTML page you can open in a browser. All values from the CSV are
+escaped, so a file cannot inject markup into the page.
+
+Day 6: JSON and HTML reports.
