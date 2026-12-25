@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .correlations import format_correlations
 from .htmlreport import build_html
 from .loader import load_csv
@@ -17,6 +18,9 @@ BUILDERS = {"text": build_report, "json": build_json, "html": build_html}
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="datalens", description="Explore, clean and model CSV data"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
