@@ -24,3 +24,30 @@ def drop_duplicate_rows(df):
             _change("drop_duplicates", f"removed {count} duplicate row(s)", count)
         )
     return cleaned, changes
+
+
+def _strip(value):
+    return value.strip() if isinstance(value, str) else value
+
+
+def trim_whitespace(df):
+    """Remove leading and trailing spaces from text values."""
+    cleaned = df.copy()
+    changes = []
+    for name in cleaned.columns:
+        column = cleaned[name]
+        if (pdt.is_numeric_dtype(column) or pdt.is_bool_dtype(column)
+                or pdt.is_datetime64_any_dtype(column)):
+            continue
+        stripped = column.map(_strip)
+        count = sum(
+            1 for before, after in zip(column, stripped)
+            if isinstance(before, str) and before != after
+        )
+        if count:
+            cleaned[name] = stripped
+            changes.append(_change(
+                "trim_whitespace", f"trimmed {count} value(s) in '{name}'",
+                count, column=str(name),
+            ))
+    return cleaned, changes
