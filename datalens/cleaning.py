@@ -51,3 +51,29 @@ def trim_whitespace(df):
                 count, column=str(name),
             ))
     return cleaned, changes
+
+
+def clean_column_name(name):
+    """Lower-case a name and replace runs of other characters with '_'."""
+    return re.sub(r"[^0-9a-zA-Z]+", "_", str(name).strip().lower()).strip("_")
+
+
+def standardize_column_names(df):
+    """Give every column a tidy, unique, lower_case_name."""
+    used, new_names, changes = set(), [], []
+    for position, old in enumerate(df.columns, start=1):
+        base = clean_column_name(old) or f"column_{position}"
+        candidate, number = base, 1
+        while candidate in used:
+            number += 1
+            candidate = f"{base}_{number}"
+        used.add(candidate)
+        new_names.append(candidate)
+        if candidate != old:
+            changes.append(_change(
+                "rename_columns", f"renamed '{old}' to '{candidate}'", 1,
+                column=str(old),
+            ))
+    cleaned = df.copy()
+    cleaned.columns = new_names
+    return cleaned, changes
