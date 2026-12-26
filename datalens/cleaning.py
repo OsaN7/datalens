@@ -77,3 +77,38 @@ def standardize_column_names(df):
     cleaned = df.copy()
     cleaned.columns = new_names
     return cleaned, changes
+
+
+# The order matters: names first, then trimming, and duplicates last so that
+# rows which only differed by stray spaces are recognised as duplicates.
+STEPS = {
+    "names": standardize_column_names,
+    "trim": trim_whitespace,
+    "duplicates": drop_duplicate_rows,
+}
+
+
+def clean(df, steps=None):
+    """Run cleaning steps (all by default). Returns (new DataFrame, changes)."""
+    chosen = list(STEPS) if steps is None else list(steps)
+    unknown = [step for step in chosen if step not in STEPS]
+    if unknown:
+        raise ValueError(
+            f"unknown cleaning step(s): {', '.join(unknown)} "
+            f"(available: {', '.join(STEPS)})"
+        )
+    changes = []
+    for key, step in STEPS.items():
+        if key in chosen:
+            df, step_changes = step(df)
+            changes.extend(step_changes)
+    return df, changes
+
+
+def format_changes(changes):
+    """Describe a list of changes as readable text."""
+    if not changes:
+        return "No changes needed."
+    lines = [f"Changes ({len(changes)}):"]
+    lines += [f"  - {change['detail']}" for change in changes]
+    return "\n".join(lines)
