@@ -37,6 +37,19 @@ never modified, and an existing output file is not overwritten without `--force`
 | `trim` | Remove leading and trailing spaces from text values |
 | `duplicates` | Remove repeated rows (after trimming, so `"Asha "` and `"Asha"` match) |
 
+## Cleaning
+
+    datalens clean messy.csv -o clean.csv --steps names,trim,duplicates
+
+Writes a cleaned copy and prints a log of every change. The original file is
+never modified, and an existing output file is not overwritten without `--force`.
+
+| Step | What it does |
+|------|--------------|
+| `names` | Lower-case column names with underscores (`Monthly Salary ($)` becomes `monthly_salary`) |
+| `trim` | Remove leading and trailing spaces from text values |
+| `duplicates` | Remove repeated rows (after trimming, so `"Asha "` and `"Asha"` match) |
+
 ## Development
 
     pip install -e . pytest pytest-cov
